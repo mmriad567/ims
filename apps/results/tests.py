@@ -241,3 +241,42 @@ class OverallResultTest(TestCase):
         result = calculate_overall_result(self.student)
         self.assertIsNone(result['overall_gpa'])
         self.assertFalse(result['has_fail'])
+
+
+class PublicResultViewTest(TestCase):
+    """Tests for the public result lookup view."""
+
+    def setUp(self):
+        """Create a minimal student with an academic chain."""
+        student_user = User.objects.create_user(
+            email='pub@example.com', full_name='Public Student',
+            role='student', password='test123',
+        )
+        self.department = Department.objects.create(name='Computer', code='CMT')
+        self.semester = Semester.objects.create(
+            number=6, department=self.department
+        )
+        self.section = Section.objects.create(
+            name='A', semester=self.semester, shift='1st'
+        )
+        self.student = StudentProfile.objects.create(
+            user=student_user, roll_no='TEST001', registration_no='G001',
+            section=self.section, session='2022-2023',
+        )
+
+    def test_public_result_form_loads(self):
+        """GET /result/ shows empty search form, 200 OK, no login required."""
+        response = self.client.get('/result/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_public_result_invalid_roll(self):
+        """Unknown roll shows error message."""
+        response = self.client.get('/result/', {'roll': 'NOTEXIST999'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'No student found')
+
+    def test_public_result_valid_roll(self):
+        """Valid roll returns 200 and shows student name."""
+        response = self.client.get('/result/', {'roll': self.student.roll_no})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.student.user.full_name)

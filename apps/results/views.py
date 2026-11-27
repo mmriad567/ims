@@ -140,3 +140,28 @@ def my_result_pdf(request):
     response = HttpResponse(pdf, content_type='application/pdf')
     response['Content-Disposition'] = f'inline; filename="result_{student.roll_no}.pdf"'
     return response
+
+
+def public_result_view(request):
+    """Public result lookup by roll_no — no login required."""
+    roll_no = request.GET.get('roll', '').strip()
+    student = None
+    results = []
+    error = None
+    overall = None
+    if roll_no:
+        try:
+            student = StudentProfile.objects.select_related(
+                'user', 'section__semester__department'
+            ).get(roll_no=roll_no, is_active=True)
+            overall = calculate_overall_result(student)
+            results = overall['subjects']
+        except StudentProfile.DoesNotExist:
+            error = f'No student found with roll number "{roll_no}".'
+    return render(request, 'results/public_result.html', {
+        'roll_no': roll_no,
+        'student': student,
+        'results': results,
+        'overall': overall,
+        'error': error,
+    })

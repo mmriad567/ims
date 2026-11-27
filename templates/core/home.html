@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Magura Polytechnic Institute{% endblock %}
+
+{% block content %}
+<section class="bg-gradient-to-br from-blue-700 to-blue-900 rounded-3xl text-white px-6 py-16 sm:px-12 sm:py-20 shadow-xl">
+    <div class="max-w-4xl mx-auto text-center">
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">Magura Polytechnic Institute</h1>
+        <p class="mt-4 text-blue-100 font-semibold">Government Polytechnic Institute | Established 2008 | EIIN 132918</p>
+        <p class="mt-4 text-blue-50 max-w-2xl mx-auto leading-relaxed">A government polytechnic institute in Itkhala Bazar, Magura, Khulna, Bangladesh, offering 4-year Diploma-in-Engineering programs.</p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:dashboard' %}" class="bg-white text-blue-700 px-6 py-3 rounded-xl font-bold hover:bg-blue-50 transition-colors shadow-md">Go to Dashboard</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="bg-white text-blue-700 px-6 py-3 rounded-xl font-bold hover:bg-blue-50 transition-colors shadow-md">Login</a>
+            {% endif %}
+            <a href="{% url 'public_result' %}" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-500 transition-colors border border-blue-400">Check Result</a>
+        </div>
+    </div>
+</section>
+
+<section class="-mt-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
+            <p class="text-4xl font-extrabold text-blue-700">{{ student_count }}</p>
+            <p class="mt-2 text-xs uppercase tracking-wider font-bold text-slate-500">Students</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
+            <p class="text-4xl font-extrabold text-blue-700">{{ teacher_count }}</p>
+            <p class="mt-2 text-xs uppercase tracking-wider font-bold text-slate-500">Teachers</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
+            <p class="text-4xl font-extrabold text-blue-700">{{ department_count }}</p>
+            <p class="mt-2 text-xs uppercase tracking-wider font-bold text-slate-500">Departments</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
+            <p class="text-4xl font-extrabold text-blue-700">{{ subject_count }}</p>
+            <p class="mt-2 text-xs uppercase tracking-wider font-bold text-slate-500">Subjects</p>
+        </div>
+    </div>
+</section>
+
+<section class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2 space-y-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <h2 class="text-2xl font-extrabold text-slate-900">Departments</h2>
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {% for dept in departments %}
+                <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                    <span class="inline-flex items-center justify-center h-9 min-w-9 px-2 rounded-lg bg-blue-700 text-white text-xs font-bold">{{ dept.code }}</span>
+                    <span class="text-sm font-semibold text-slate-700">{{ dept.name }}</span>
+                </div>
+                {% empty %}
+                <p class="text-slate-500">No departments listed yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <h2 class="text-2xl font-extrabold text-slate-900">About the Institute</h2>
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm text-slate-700">
+                <div>
+                    <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Location</p>
+                    <p class="mt-1">Itkhala Bazar, Magura, Khulna</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Campus</p>
+                    <p class="mt-1">~4 acres, 3 five-storied H-shaped buildings</p>
+                </div>
+                <div class="sm:col-span-2">
+                    <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Facilities</p>
+                    <p class="mt-1 leading-relaxed">9 labs/workshops, library (~3000 books), free Wi-Fi, 800-seat auditorium, seminar room, playground, Shaheed Minar, mosque, generator.</p>
+                </div>
+            </div>
+            <a href="https://magura.polytech.gov.bd/" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline">
+                <i class="ph ph-globe text-lg"></i> Official Website
+            </a>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <h2 class="text-xl font-extrabold text-slate-900">Public Result Search</h2>
+            <p class="mt-2 text-sm text-slate-500">Enter your roll number to view your result. No login required.</p>
+            <form method="get" action="{% url 'public_result' %}" class="mt-5 space-y-3">
+                <input type="text" name="roll" placeholder="Enter Roll Number" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="w-full bg-blue-700 text-white px-5 py-3 rounded-xl font-bold hover:bg-blue-800 transition-colors">Search Result</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

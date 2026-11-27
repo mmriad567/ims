@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Public Result Lookup{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Public Result Lookup</h1>
+        <p class="text-slate-500 mt-1">Enter your roll number to view your result. No login required.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
+        <form method="get" action="{% url 'public_result' %}" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" name="roll" value="{{ roll_no }}" placeholder="Enter Roll Number" required class="flex-1 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit" class="bg-blue-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-800 transition-colors">Search</button>
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl mb-6 font-semibold">{{ error }}</div>
+    {% endif %}
+
+    {% if student %}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-sm">
+            <div>
+                <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Name</p>
+                <p class="mt-1 font-bold text-slate-800">{{ student.user.full_name }}</p>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Roll</p>
+                <p class="mt-1 font-bold text-slate-800">{{ student.roll_no }}</p>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Registration</p>
+                <p class="mt-1 font-bold text-slate-800">{{ student.registration_no }}</p>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Section</p>
+                <p class="mt-1 font-bold text-slate-800">{{ student.section }}</p>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Semester</p>
+                <p class="mt-1 font-bold text-slate-800">{{ student.section.semester }}</p>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Department</p>
+                <p class="mt-1 font-bold text-slate-800">{{ student.section.semester.department }}</p>
+            </div>
+        </div>
+    </div>
+
+    {% if overall and overall.overall_gpa is not None %}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <p class="text-xs uppercase tracking-wider font-bold text-slate-500">Overall GPA</p>
+            <p class="text-5xl font-extrabold mt-1 {% if overall.has_fail or overall.overall_gpa < 2.5 %}text-rose-600{% elif overall.overall_gpa >= 3.5 %}text-emerald-600{% else %}text-amber-600{% endif %}">{{ overall.overall_gpa }}</p>
+        </div>
+        {% if overall.has_fail %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200">Failed</span>
+        {% else %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Passed</span>
+        {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-bold">
+                <tr>
+                    <th class="px-6 py-4">Subject Code</th>
+                    <th class="px-6 py-4">Subject Name</th>
+                    <th class="px-6 py-4">Exams Graded</th>
+                    <th class="px-6 py-4">GPA</th>
+                    <th class="px-6 py-4">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for subj in results %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 text-sm font-bold text-slate-800">{{ subj.subject.code }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-700">{{ subj.subject.name }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-700">{{ subj.exams|length }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-700">{% if subj.gpa is not None %}{{ subj.gpa }}{% else %}—{% endif %}</td>
+                    <td class="px-6 py-4 text-sm">
+                        {% if subj.has_fail %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Failed</span>
+                        {% elif subj.gpa is not None %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Passed</span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <p class="text-slate-500">No results published yet.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div class="mt-6">
+        <a href="{% url 'core:home' %}" class="text-sm font-bold text-blue-700 hover:underline">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}

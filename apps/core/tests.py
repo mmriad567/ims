@@ -26,12 +26,12 @@ class DashboardAccessTest(TestCase):
         self.assertTemplateUsed(response, 'accounts/login.html')
 
     def test_login_with_valid_email(self):
-        """Valid credentials must redirect to the dashboard root."""
+        """Valid credentials must redirect to the dashboard."""
         response = self.client.post(
             '/login/', {'username': 'a@x.com', 'password': 'test123'}
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, '/')
+        self.assertEqual(response.url, '/dashboard/')
 
     def test_login_with_wrong_password(self):
         """Wrong password must re-render the login form."""
@@ -43,24 +43,40 @@ class DashboardAccessTest(TestCase):
 
     def test_dashboard_requires_login(self):
         """Anonymous dashboard access must redirect to login with next."""
-        response = self.client.get('/')
+        response = self.client.get('/dashboard/')
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, '/login/?next=/')
+        self.assertEqual(response.url, '/login/?next=/dashboard/')
 
     def test_admin_sees_admin_dashboard(self):
         """Admin users must see the admin dashboard."""
         self.client.login(username='a@x.com', password='test123')
-        response = self.client.get('/')
+        response = self.client.get('/dashboard/')
         self.assertTemplateUsed(response, 'dashboards/admin.html')
 
     def test_teacher_sees_teacher_dashboard(self):
         """Teacher users must see the teacher dashboard."""
         self.client.login(username='t@x.com', password='test123')
-        response = self.client.get('/')
+        response = self.client.get('/dashboard/')
         self.assertTemplateUsed(response, 'dashboards/teacher.html')
 
     def test_student_sees_student_dashboard(self):
         """Student users must see the student dashboard."""
         self.client.login(username='s@x.com', password='test123')
-        response = self.client.get('/')
+        response = self.client.get('/dashboard/')
         self.assertTemplateUsed(response, 'dashboards/student.html')
+
+
+class HomeViewTest(TestCase):
+    """Tests for the public home page and dashboard login protection."""
+
+    def test_home_page_loads_for_anonymous(self):
+        """Anonymous users can see the public home page."""
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Magura Polytechnic Institute')
+
+    def test_dashboard_requires_login(self):
+        """Unauthenticated access to /dashboard/ redirects to login."""
+        response = self.client.get('/dashboard/')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/login/', response.url)

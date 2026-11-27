@@ -21,17 +21,19 @@
 
                 <div class="flex-shrink-0 flex items-center gap-3">
                     <img src="{% static 'images/logo.png' %}" alt="MPI Logo" class="h-10 w-auto object-contain">
-                    <a href="/" class="text-lg font-extrabold text-slate-800 tracking-tight hidden sm:block">
+                    <a href="{% url 'core:home' %}" class="text-lg font-extrabold text-slate-800 tracking-tight hidden sm:block">
                         Magura Polytechnic Institute
                     </a>
                 </div>
 
                 <div class="hidden md:flex space-x-1">
-                    <a href="/" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors
+                    
+                    {% if request.user.role == 'teacher' %}
+                    <a href="{% url 'core:dashboard' %}" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors
                         {% if request.resolver_match.url_name == 'dashboard' %}text-orange-600 bg-orange-50{% else %}text-slate-600 hover:text-orange-600 hover:bg-orange-50{% endif %}">
                         Dashboard
                     </a>
-                    {% if request.user.role == 'teacher' %}
+                    
                         <a href="{% url 'attendance:subject_list' %}" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors
                             {% if request.resolver_match.url_name == 'subject_list' or request.resolver_match.url_name == 'session_create' or request.resolver_match.url_name == 'take' %}text-orange-600 bg-orange-50{% else %}text-slate-600 hover:text-orange-600 hover:bg-orange-50{% endif %}">
                             Subjects
@@ -41,6 +43,10 @@
                             Marks
                         </a>
                     {% elif request.user.role == 'student' %}
+                    <a href="{% url 'core:dashboard' %}" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors
+                        {% if request.resolver_match.url_name == 'dashboard' %}text-orange-600 bg-orange-50{% else %}text-slate-600 hover:text-orange-600 hover:bg-orange-50{% endif %}">
+                        Dashboard
+                    </a>
                         <a href="{% url 'attendance:my_attendance' %}" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors
                             {% if request.resolver_match.url_name == 'my_attendance' or request.resolver_match.url_name == 'my_attendance_detail' %}text-orange-600 bg-orange-50{% else %}text-slate-600 hover:text-orange-600 hover:bg-orange-50{% endif %}">
                             Attendance
